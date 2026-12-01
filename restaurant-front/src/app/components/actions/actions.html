@@ -1,0 +1,76 @@
+@if(userService.currentUser()) {
+  <div class="fab">
+    <div class="indicator">
+      @if(messagesNonLus() && !actionsOuvertes()) {
+        <span class="indicator-item badge badge-error badge-xs animate-pulse ring-2 ring-base-100"
+              aria-label="Nouveaux messages"></span>
+      }
+      <button type="button"
+              class="btn btn-lg btn-circle size-12 min-h-12 btn-outline"
+              (click)="basculerActions()"
+              [attr.aria-expanded]="actionsOuvertes()"
+              [attr.aria-label]="actionsOuvertes() ? 'Fermer les actions' : 'Ouvrir les actions'">
+        @if(actionsOuvertes()) {
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               stroke-width="2" stroke="currentColor" class="size-6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+               stroke-width="2" stroke="currentColor" class="size-6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5M3.75 12h16.5m-16.5 6.75h16.5" />
+          </svg>
+        }
+      </button>
+    </div>
+
+    @if(actionsOuvertes()) {
+      @if(userService.currentUser()?.role === UserRoleEnum.parse("Serveur")){
+        <button class="btn btn-lg btn-circle size-12 min-h-12 bg-red-700"
+                (click)="router.navigate(['nouvelle-commande'])"
+        >
+          <svg
+            aria-label="Creer commande"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="size-6"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5.25v13.5m6.75-6.75H5.25" />
+          </svg>
+        </button>
+      }
+      <div class="indicator">
+        @if(messagesNonLus()) {
+          <span class="indicator-item badge badge-error badge-xs animate-pulse ring-2 ring-base-100"
+                aria-label="Nouveaux messages"></span>
+        }
+        <button type="button" class="btn btn-lg btn-circle size-12 min-h-12 bg-red-700"
+                aria-label="Messagerie" (click)="naviguerVersMessagerie()">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-6"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M2.25 6.75A2.25 2.25 0 0 1 4.5 4.5h15a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75Z"
+            />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m2.25 7.5 8.954 5.689a1.5 1.5 0 0 0 1.592 0L21.75 7.5"
+            />
+          </svg>
+        </button>
+      </div>
+    }
+    </div>
+}

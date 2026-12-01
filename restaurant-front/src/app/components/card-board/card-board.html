@@ -1,0 +1,156 @@
+<main class="mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-8 sm:px-6 lg:px-8">
+  <section class="w-full overflow-hidden rounded-3xl border border-white/70 bg-stone-50/95 shadow-2xl shadow-stone-950/20 backdrop-blur-sm">
+    @if (userService.currentUser()) {
+      <header class="flex flex-col gap-5 border-b border-stone-200 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div>
+          <p class="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-red-700">Hell's Kitchen · Service</p>
+          <h1 class="text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">Commandes en cours</h1>
+        </div>
+        <div class="flex w-fit items-center gap-3 rounded-2xl border border-stone-200 bg-white px-4 py-3 shadow-sm">
+        <span class="flex size-11 items-center justify-center rounded-xl bg-red-700 text-lg font-bold text-white" aria-hidden="true">
+          {{ listOrders().length }}
+        </span>
+          <span class="leading-tight">
+          <span class="block text-sm font-semibold text-stone-900">Commandes</span>
+        </span>
+        </div>
+      </header>
+
+      @if (noOrders()) {
+        <div class="flex flex-col items-center px-6 py-16 text-center sm:py-20">
+        <span class="mb-5 flex size-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-800" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="size-8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 11h18M5 11a7 7 0 0 0 14 0M12 4v2m-5.5.5 1.4 1.4m9.2-1.4-1.4 1.4M8 19h8" />
+          </svg>
+        </span>
+          <h2 class="text-xl font-semibold text-stone-900">Aucune commande en cours</h2>
+          <p class="mt-2 max-w-sm text-sm leading-6 text-stone-600">Les nouvelles commandes apparaîtront ici dès qu’elles seront passées.</p>
+        </div>
+      } @else {
+        <div class="max-h-[calc(100dvh-24rem)] overflow-auto" role="region" aria-label="Liste des commandes" tabindex="0">
+          <table class="w-full min-w-[820px] border-collapse text-left text-sm text-stone-700">
+            <caption class="sr-only">Commandes du restaurant en cours</caption>
+            <thead class="sticky top-0 z-10 bg-stone-100 text-xs uppercase tracking-wider text-stone-500 shadow-sm">
+            <tr>
+              <th scope="col" class="px-6 py-4 font-semibold">Commande</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Table</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Items</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Commentaires</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Commandé à</th>
+              <th scope="col" class="px-6 py-4 font-semibold">Statut</th>
+              <th scope="col" class="px-6 py-4 text-right font-semibold"><span class="sr-only">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              @for (order of listOrders(); track order.id) {
+                <tr class="bg-white transition-colors hover:bg-amber-50/50">
+                  <th scope="row" class="whitespace-nowrap px-6 py-5 font-semibold text-stone-950">
+                    <span class="rounded-lg bg-stone-100 px-2.5 py-1 font-mono text-xs text-stone-700">#{{ order.id }}</span>
+                  </th>
+                  <td class="whitespace-nowrap px-6 py-5">
+                    @if (editingOrder()?.id === order.id) {
+                      <input type="number" aria-label="Table" min="1" [value]="editingOrder()?.table"
+                             (input)="updateEditedField('table', $event)"
+                             class="w-24 rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700" />
+                    } @else {
+                      <span class="inline-flex items-center gap-2 font-semibold text-stone-900">
+                      <span class="flex size-8 items-center justify-center rounded-full bg-red-50 text-xs font-bold text-red-800">{{ order.table }}</span>
+                      Table {{ order.table }}
+                    </span>
+                    }
+                  </td>
+                  <td class="px-6 py-5">
+                    @if (editingOrder()?.id === order.id) {
+                      <ul class="space-y-1">
+                        @for (item of editingOrder()?.meal ?? []; track $index) {
+                          <li>
+                            <input type="text" [attr.aria-label]="'Item ' + ($index + 1)" [value]="item"
+                                   (input)="updateEditedMeal($index, $event)"
+                                   class="w-full min-w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700" />
+                          </li>
+                        }
+                      </ul>
+                    } @else {
+                      <ul class="space-y-1">
+                        @for (item of order.meal; track item) {
+                          <li class="flex items-center gap-2 text-stone-800">
+                            <span class="size-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>
+                            {{ item }}
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </td>
+                  <td class="max-w-56 px-6 py-5 text-stone-600">
+                    @if (editingOrder()?.id === order.id) {
+                      <input type="text" aria-label="Commentaire" [value]="editingOrder()?.comment"
+                             (input)="updateEditedField('comment', $event)"
+                             class="w-full min-w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700" />
+                    } @else {
+                      @if (order.comment) {
+                        <span class="block truncate" [attr.title]="order.comment">{{ order.comment }}</span>
+                      } @else {
+                        <span class="text-stone-400">—</span>
+                      }
+                    }
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-5 font-mono text-xs text-stone-600">{{ order.orderedAt }}</td>
+                  <td class="whitespace-nowrap px-6 py-5">
+                    @if (editingOrder()?.id === order.id) {
+                      <details class="dropdown" aria-label="Statut">
+                        <summary class="btn m-1 w-32 rounded-lg border border-stone-300 bg-white px-3 py-2 text-stone-900 focus:border-red-700"> {{ currentStatus() }}</summary>
+                        <ul class="menu dropdown-content bg-white rounded-box z-1 w-52 p-2 shadow-sm">
+                          @for (statut of OrderStatusEnum.options; track $index){
+                            <li><a (click)="updateEditedStatus(statut)">{{ statut }}</a></li>
+                          }
+                        </ul>
+                      </details>
+                    } @else {
+                      <span [class]="setStatusColor(order.statut)" class="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-black/5">
+                      <span class="mr-2 size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                        {{ order.statut }}
+                    </span>
+                    }
+                  </td>
+                  <td class="whitespace-nowrap px-6 py-5 text-right">
+                    <div class="flex justify-end gap-1">
+                      @if(userService.currentUser()?.role === UserRoleEnum.parse("Manager")) {
+                      <button type="button" class="rounded-lg p-2 text-stone-500 transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700" [attr.aria-label]="'Delete order ' + order.id"
+                      (click)="deleteOrder(order.id)"
+                        >
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18m-2 0-.9 14.1a2 2 0 0 1-2 1.9H7.9a2 2 0 0 1-2-1.9L5 6m4 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-5 4v7m4-7v7" />
+                        </svg>
+                        </button>
+                      }
+                      @if (editingOrder()?.id === order.id) {
+                        <button type="button" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                                (click)="saveOrderChanges()">
+                          Validé
+                        </button>
+                      } @else {
+                        <button type="button" class="rounded-lg p-2 text-stone-500 transition hover:bg-stone-100 hover:text-stone-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                                [attr.aria-label]="'Edit order ' + order.id" (click)="startEditing(order)">
+                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 2.651 2.651M8.25 16.75l-1 3 3-1L19.28 9.72a1.875 1.875 0 0 0-2.652-2.652L8.25 16.75Z" />
+                          </svg>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+    @else {
+      <div class="px-6 py-12 text-center">
+        <p class="text-sm font-medium text-red-700" role="alert">
+          Connectez-vous pour accéder au tableau des commandes.
+        </p>
+      </div>
+    }
+  </section>
+</main>
