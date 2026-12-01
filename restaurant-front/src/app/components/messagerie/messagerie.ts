@@ -25,7 +25,6 @@ export class Messagerie {
     this.subscriptions.add(
       this.messageService.onNewMessage().subscribe((message) => {
         this.addMessages([message]);
-        console.log(message);
       }),
     );
 

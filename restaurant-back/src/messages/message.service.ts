@@ -1,9 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MessageEntity } from './message-entity.js';
 import { Message, MessageData, MessageInput } from './message.js';
-import { OrderDTO } from '../orders/order.js';
 
 @Injectable()
 export class MessageService {
